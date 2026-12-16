@@ -1,6 +1,6 @@
-# Bilingual Course Material Semantic Search & Extractive QA
+# Semantic Search and Question Answering over a Personal Academic Corpus
 
-A bilingual (**French & English**) semantic search and extractive question-answering (QA) system built over university course materials spanning **8 semesters (`S1`–`S8`)** and **40 subjects**. Given a natural-language question, the system retrieves the most relevant course passages using multilingual dense embeddings and extracts a direct answer span from the top passages via a FastAPI web application.
+A bilingual (**French & English**) semantic search and extractive question-answering (QA) system built over a personal academic archive spanning **8 semesters (`S1`–`S8`)** and **40 subjects**. Given a natural-language question, the system retrieves the most relevant course passages using multilingual dense embeddings and extracts a direct answer span from the top passages via a FastAPI web application.
 
 ---
 
@@ -51,7 +51,11 @@ A bilingual (**French & English**) semantic search and extractive question-answe
 
 ## Dataset & Corpus Summary
 
-The processed corpus (`data/processed/corpus_passages.csv`) contains **14,166 passages** extracted from **560 unique files** across **40 subjects** and **8 semesters**:
+- **Raw Archive (`data/raw/S1`–`S8`)**: **620 files** (`1.26 GB`: 360 PDF, 132 DOCX, 79 IPYNB, 49 PPTX).
+- **Filtering & OCR (`02_data_preparation.ipynb`)**: **16** non-course/empty files dropped, **13** scanned/low-text files (11 PDFs, 2 PPTX decks) recovered via Tesseract OCR (`fra+eng`), leaving **604** kept documents.
+- **Chunking**: Documents are cleaned and split into **150-word passages** with a **30-word overlap** (`MIN_WORDS = 20`), deduplicated, and normalized with spaCy (`fr_core_news_sm`, `en_core_web_sm`) and NLTK Snowball stemmers.
+
+The resulting processed corpus (`data/processed/corpus_passages.csv`) contains **14,166 passages** from **560 unique files** across **40 subjects** and **8 semesters**:
 
 | Language | Passages | Total Lemmas | Vocabulary Size | Hapax Legomena |
 | :--- | :---: | :---: | :---: | :---: |
@@ -60,7 +64,7 @@ The processed corpus (`data/processed/corpus_passages.csv`) contains **14,166 pa
 | **Total** | **14,166** | **1,061,419** | **23,264** *(combined)* | — |
 
 **Passages per semester**: `S1`: 383 · `S2`: 1,092 · `S3`: 876 · `S4`: 472 · `S5`: 7,112 · `S6`: 1,064 · `S7`: 1,674 · `S8`: 1,493.  
-13 scanned/low-text files (11 PDFs, 2 PPTX decks) were recovered via Tesseract OCR (`data/processed/ocr_report.csv`).
+**Evaluation Set (`data/eval/eval_qa.csv`)**: 80 questions (40 validation: 28 FR / 12 EN; 40 test: 22 FR / 18 EN) drawn across 34 subjects and all 8 semesters.
 
 ---
 
@@ -104,7 +108,7 @@ Using `deepset/xlm-roberta-base-squad2`:
 ### Prerequisites
 - **Python 3.11+**
 - *(Optional)* **CUDA-capable GPU** for faster inference/embedding generation (falls back to CPU automatically)
-- *(Optional, only if re-running `02_data_preparation.ipynb`)* **Tesseract OCR** system binary for `pytesseract`
+- *(Optional, only if re-running `02_data_preparation.ipynb`)* **Tesseract OCR** system binary with `fra` and `eng` language data for `pytesseract`
 
 ### Install Dependencies
 
